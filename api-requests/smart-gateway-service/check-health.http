@@ -1,0 +1,4 @@
+### GET request to check the health of the Smart Gateway Service
+GET http://localhost:8080/health
+
+###

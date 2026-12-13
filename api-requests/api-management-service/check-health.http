@@ -1,0 +1,4 @@
+### GET request to API Management Service to check the health of the service
+GET http://localhost:8081/health
+
+###
