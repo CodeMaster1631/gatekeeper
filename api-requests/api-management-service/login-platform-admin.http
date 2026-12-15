@@ -1,0 +1,9 @@
+### POST request to login the platform admin and get a JWT token
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "platform-admin",
+  "password": "password123"
+}
+###
