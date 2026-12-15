@@ -1,27 +1,39 @@
 package com.gatekeeper.apimanagementservice.dto;
 
+import java.time.LocalTime;
+
 public class HealthResponse {
-    private String name;
-    private String description;
+    private String serviceStatus;
+    private String databaseStatus;
+    private LocalTime time;
 
-    public HealthResponse(String name, String description) {
-        this.name = name;
-        this.description = description;
+    public HealthResponse(String serviceStatus, String databaseStatus, LocalTime time) {
+        this.serviceStatus = serviceStatus;
+        this.databaseStatus = databaseStatus;
+        this.time = time;
     }
 
-    public String getName() {
-        return name;
+    public String getServiceStatus() {
+        return serviceStatus;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public void setServiceStatus(String serviceStatus) {
+        this.serviceStatus = serviceStatus;
     }
 
-    public String getDescription() {
-        return description;
+    public String getDatabaseStatus() {
+        return databaseStatus;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setDatabaseStatus(String databaseStatus) {
+        this.databaseStatus = databaseStatus;
+    }
+
+    public LocalTime getTime() {
+        return time;
+    }
+
+    public void setTime(LocalTime time) {
+        this.time = time;
     }
 }

@@ -1,0 +1,16 @@
+services:
+  mysql:
+    image: mysql@sha256:c9a3824e69ce61f18b2573ec26639904bd83e772e922439523729983d0d12330
+    container_name: mysql
+    environment:
+      MYSQL_DATABASE: gatekeeper_db
+      MYSQL_USER: gatekeeper_user
+      MYSQL_PASSWORD: password
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+volumes:
+  mysql_data:
