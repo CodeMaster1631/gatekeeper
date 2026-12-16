@@ -1,0 +1,10 @@
+### POST request to change status of an organization
+PATCH http://localhost:8081/api/platform/organizations/1/status
+Authorization: Bearer eyJraWQiOiJoemItSERVQ21UbWJxNUtwQmYtZ1VrZFg2czNPbFRHa3dMUm9xcm54cDY0IiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJnYXRla2VlcGVyLWFwaS1tYW5hZ2VtZW50LXNlcnZpY2UiLCJzdWIiOiJwbGF0Zm9ybS1hZG1pbiIsInJvbGUiOiJQTEFURk9STV9BRE1JTiIsImV4cCI6MTc5NzQ0Mjc4NCwiaWF0IjoxNzk3NDM5MTg0fQ.YRWLaQSmkZpdbWxX9vsQCVL_WzyLTVrN2G0MCO-DZ8g
+
+Content-Type: application/json
+
+{
+  "status": "ACTIVE"
+}
+###

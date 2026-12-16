@@ -8,5 +8,7 @@ import java.util.Optional;
 
 @Repository
 public interface ManagementUserRepo extends JpaRepository<ManagementUser, Long> {
+    boolean existsByOrganizationId(Long username);
     Optional<ManagementUser> findByUsername(String username);
+    Optional<ManagementUser> findByOrganizationId(Long organizationId);
 }

@@ -1,5 +1,6 @@
 package com.gatekeeper.apimanagementservice.dto;
 
+import com.gatekeeper.apimanagementservice.entity.ManagementUser;
 import com.gatekeeper.apimanagementservice.entity.Organization;
 import com.gatekeeper.apimanagementservice.entity.OrganizationStatus;
 
