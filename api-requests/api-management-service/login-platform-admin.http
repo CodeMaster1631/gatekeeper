@@ -4,6 +4,6 @@ Content-Type: application/json
 
 {
   "username": "platform-admin",
-  "password": "password123"
+  "password": "platform123"
 }
 ###

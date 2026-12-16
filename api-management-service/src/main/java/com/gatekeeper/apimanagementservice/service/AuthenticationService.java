@@ -64,6 +64,5 @@ public class AuthenticationService {
         String token = jwtEncoder.encode(JwtEncoderParameters.from(header, claims.build())).getTokenValue();
 
         return new LoginResponse(token, "Bearer", expirationSeconds, role, organizationId);
-
     }
 }
