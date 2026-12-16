@@ -1,0 +1,11 @@
+### POST request to create an organization
+POST http://localhost:8081/api/platform/organizations
+Authorization: Bearer eyJraWQiOiJoemItSERVQ21UbWJxNUtwQmYtZ1VrZFg2czNPbFRHa3dMUm9xcm54cDY0IiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJnYXRla2VlcGVyLWFwaS1tYW5hZ2VtZW50LXNlcnZpY2UiLCJzdWIiOiJwbGF0Zm9ybS1hZG1pbiIsInJvbGUiOiJQTEFURk9STV9BRE1JTiIsImV4cCI6MTc5NzQxMjQ2MywiaWF0IjoxNzk3NDA4ODYzfQ.J0M_x3Q8EKyyAQmEl816ibk6TN3GvvSVfpsuColSJrw
+Content-Type: application/json
+
+{
+  "name": "FoodFast",
+  "slug": "foodfast"
+}
+
+###
