@@ -1,0 +1,5 @@
+### GET request to example server
+GET http://localhost:8081/api/tenant/organization
+Authorization: Bearer eyJraWQiOiJoemItSERVQ21UbWJxNUtwQmYtZ1VrZFg2czNPbFRHa3dMUm9xcm54cDY0IiwiYWxnIjoiSFMyNTYifQ.eyJvcmdhbml6YXRpb25JZCI6MSwiaXNzIjoiZ2F0ZWtlZXBlci1hcGktbWFuYWdlbWVudC1zZXJ2aWNlIiwic3ViIjoiZm9vZGZhc3QtYWRtaW4iLCJyb2xlIjoiVEVOQU5UX0FETUlOIiwiZXhwIjoxNzk3NDg3NDIyLCJpYXQiOjE3OTc0ODM4MjJ9.f-iC9rqZWTj8-7dqAuG_KXuwixqwO8qJFu0093qb-_s
+
+###

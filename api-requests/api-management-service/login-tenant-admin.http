@@ -1,0 +1,10 @@
+### POST request to login tenant admin
+POST http://localhost:8081/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "foodfast-admin",
+  "password": "foodfast123"
+}
+
+###

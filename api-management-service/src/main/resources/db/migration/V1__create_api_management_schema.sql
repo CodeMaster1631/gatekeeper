@@ -8,7 +8,6 @@ CREATE TABLE organizations
     updated_at DATETIME(6) NOT NULL,
     deleted_at DATETIME(6),
     CONSTRAINT pk_organizations PRIMARY KEY (id),
-    CONSTRAINT uk_organizations_name UNIQUE (name),
     CONSTRAINT uk_organizations_slug UNIQUE (slug)
 );
 

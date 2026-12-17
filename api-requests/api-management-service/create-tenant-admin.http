@@ -1,0 +1,10 @@
+### POST request to create tenant admin
+POST http://localhost:8081/api/platform/organizations/1/tenant-admin
+Authorization: Bearer eyJraWQiOiJoemItSERVQ21UbWJxNUtwQmYtZ1VrZFg2czNPbFRHa3dMUm9xcm54cDY0IiwiYWxnIjoiSFMyNTYifQ.eyJpc3MiOiJnYXRla2VlcGVyLWFwaS1tYW5hZ2VtZW50LXNlcnZpY2UiLCJzdWIiOiJwbGF0Zm9ybS1hZG1pbiIsInJvbGUiOiJQTEFURk9STV9BRE1JTiIsImV4cCI6MTc5NzQ4Njk5NSwiaWF0IjoxNzk3NDgzMzk1fQ.EDmG76-P_wFOl_qw-PnQGWnKg-BXWwB5teEJTPju7vI
+Content-Type: application/json
+
+{
+  "username": "foodfast-admin",
+  "password": "foodfast123"
+}
+###
