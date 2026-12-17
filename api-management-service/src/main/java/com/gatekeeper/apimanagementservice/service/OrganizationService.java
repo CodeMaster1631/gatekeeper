@@ -5,11 +5,13 @@ import com.gatekeeper.apimanagementservice.entity.ManagementUser;
 import com.gatekeeper.apimanagementservice.entity.Organization;
 import com.gatekeeper.apimanagementservice.entity.OrganizationStatus;
 import com.gatekeeper.apimanagementservice.entity.Role;
+import com.gatekeeper.apimanagementservice.exception.ApiException;
 import com.gatekeeper.apimanagementservice.exception.OrganizationNotFoundException;
 import com.gatekeeper.apimanagementservice.repo.ManagementUserRepo;
 import com.gatekeeper.apimanagementservice.repo.OrganizationRepo;
 import com.gatekeeper.apimanagementservice.repo.RoleRepo;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,6 +32,9 @@ public class OrganizationService {
 
     @Autowired
     private RoleRepo roleRepo;
+
+    @Autowired
+    private TenantContext tenantContext;
 
     @Transactional
     public OrganizationResponse createOrganization(OrganizationRequest organizationRequest) {
@@ -63,7 +68,12 @@ public class OrganizationService {
         Organization existingOrganization = organizationRepo.findByIdAndStatusNot(id, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + id));
 
+        if (organizationRepo.existsBySlug(organizationRequest.getSlug())) {
+            throw new RuntimeException("Slug already exists: " + organizationRequest.getSlug());
+        }
+
         existingOrganization.setName(organizationRequest.getName());
+        existingOrganization.setSlug(organizationRequest.getSlug());
         existingOrganization.setUpdatedAt(LocalDateTime.now());
 
         Organization updatedOrganization = organizationRepo.save(existingOrganization);
@@ -130,6 +140,7 @@ public class OrganizationService {
 
     }
 
+    @Transactional(readOnly = true)
     public TenantAdminResponse getTenantAdmin(Long organizationId) {
         Organization organization = organizationRepo.findByIdAndStatusNot(organizationId, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + organizationId));
@@ -140,6 +151,7 @@ public class OrganizationService {
         return new TenantAdminResponse(managementUser.getUsername(), null, organization.getName());
     }
 
+    @Transactional
     public TenantAdminResponse updateTenantAdmin(Long organizationId, TenantAdminRequest tenantAdminRequest) {
         Organization organization = organizationRepo.findByIdAndStatusNot(organizationId, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + organizationId));
@@ -160,6 +172,7 @@ public class OrganizationService {
         return new TenantAdminResponse(updatedManagementUser.getUsername(), tenantAdminRequest.getPassword(), organization.getName());
     }
 
+    @Transactional
     public void deleteTenantAdmin(Long organizationId) {
         Organization organization = organizationRepo.findByIdAndStatusNot(organizationId, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + organizationId));
@@ -168,5 +181,31 @@ public class OrganizationService {
                 .orElseThrow(() -> new IllegalArgumentException("Tenant admin not found for this organization."));
 
         managementUserRepo.delete(managementUser);
+    }
+
+    // Tenant admin operations
+
+    @Transactional(readOnly = true)
+    public OrganizationResponse getOwnOrganization() {
+        Organization organization = tenantContext.getOrganization();
+        return Mapping.toOrganizationResponse(organization);
+    }
+
+    @Transactional
+    public OrganizationResponse updateOwnOrganization(TenantOrganizationRequest tenantOrganizationRequest) {
+        Organization organization = tenantContext.getOrganization();
+
+        String currentName = organization.getName();
+        String newName = tenantOrganizationRequest.getName();
+
+        if (currentName.equals(newName)) {
+            throw new ApiException(HttpStatus.CONFLICT, "The organization already has same name.");
+        }
+
+        organization.setName(newName);
+        organization.setUpdatedAt(LocalDateTime.now());
+        organizationRepo.save(organization);
+
+        return Mapping.toOrganizationResponse(organization);
     }
 }
