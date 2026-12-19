@@ -36,14 +36,25 @@ public class OrganizationService {
     @Autowired
     private TenantContext tenantContext;
 
+    @Autowired
+    private AuditService auditService;
+
     @Transactional
     public OrganizationResponse createOrganization(OrganizationRequest organizationRequest) {
+        long startedAt = System.nanoTime();
+
         Organization organization = Mapping.toOrganizationEntity(organizationRequest);
         if (organizationRepo.existsBySlug(organization.getSlug())) {
             throw new OrganizationNotFoundException("Organization with the same slug already exists.");
         }
 
+        auditService.record(organization, "CREATE_ORGANIZATION", "ORGANIZATION",
+                organization.getId().toString(), startedAt,
+                "Organization created in PENDING status");
+
         Organization savedOrganization = organizationRepo.save(organization);
+
+
         return Mapping.toOrganizationResponse(savedOrganization);
     }
 
@@ -65,6 +76,8 @@ public class OrganizationService {
 
     @Transactional
     public OrganizationResponse updateOrganization(Long id, OrganizationRequest organizationRequest) {
+        long startedAt = System.nanoTime();
+
         Organization existingOrganization = organizationRepo.findByIdAndStatusNot(id, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + id));
 
@@ -75,6 +88,10 @@ public class OrganizationService {
         existingOrganization.setName(organizationRequest.getName());
         existingOrganization.setSlug(organizationRequest.getSlug());
         existingOrganization.setUpdatedAt(LocalDateTime.now());
+
+        auditService.record(existingOrganization, "UPDATE_ORGANIZATION",
+                "ORGANIZATION", id.toString(), startedAt,
+                "Organization name and slug updated");
 
         Organization updatedOrganization = organizationRepo.save(existingOrganization);
         return Mapping.toOrganizationResponse(updatedOrganization);
@@ -98,6 +115,8 @@ public class OrganizationService {
 
     @Transactional
     public void deleteOrganization(Long id) {
+        long startedAt = System.nanoTime();
+
         Organization existingOrganization = organizationRepo.findByIdAndStatusNot(id, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + id));
 
@@ -105,11 +124,17 @@ public class OrganizationService {
         existingOrganization.setDeletedAt(LocalDateTime.now());
         existingOrganization.setUpdatedAt(LocalDateTime.now());
 
+        auditService.record(existingOrganization, "DELETE_ORGANIZATION",
+                "ORGANIZATION", id.toString(), startedAt,
+                "Organization soft-deleted");
+
         organizationRepo.save(existingOrganization);
     }
 
     @Transactional
     public TenantAdminResponse createTenantAdmin(Long organizationId, TenantAdminRequest tenantAdminRequest) {
+        long startedAt = System.nanoTime();
+
         Organization organization = organizationRepo.findByIdAndStatusNot(organizationId, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + organizationId));
 
@@ -135,6 +160,10 @@ public class OrganizationService {
         managementUser.setCreatedAt(now);
         managementUser.setUpdatedAt(now);
 
+        auditService.record(organization, "CREATE_TENANT_ADMIN",
+                "MANAGEMENT_USER", managementUser.getId().toString(),
+                startedAt, "Tenant administrator created");
+
         managementUserRepo.save(managementUser);
         return new TenantAdminResponse(tenantAdminRequest.getUsername(), tenantAdminRequest.getPassword(), organization.getName());
 
@@ -153,6 +182,8 @@ public class OrganizationService {
 
     @Transactional
     public TenantAdminResponse updateTenantAdmin(Long organizationId, TenantAdminRequest tenantAdminRequest) {
+        long startedAt = System.nanoTime();
+
         Organization organization = organizationRepo.findByIdAndStatusNot(organizationId, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + organizationId));
 
@@ -168,17 +199,27 @@ public class OrganizationService {
         managementUser.setPasswordHash(passwordEncoder.encode(tenantAdminRequest.getPassword()));
         managementUser.setUpdatedAt(LocalDateTime.now());
 
+        auditService.record(managementUser.getOrganization(), "UPDATE_TENANT_ADMIN",
+                "MANAGEMENT_USER", managementUser.getId().toString(), startedAt,
+                "Tenant administrator updated");
+
         ManagementUser updatedManagementUser = managementUserRepo.save(managementUser);
         return new TenantAdminResponse(updatedManagementUser.getUsername(), tenantAdminRequest.getPassword(), organization.getName());
     }
 
     @Transactional
     public void deleteTenantAdmin(Long organizationId) {
+        long startedAt = System.nanoTime();
+
         Organization organization = organizationRepo.findByIdAndStatusNot(organizationId, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new OrganizationNotFoundException("Organization not found with id: " + organizationId));
 
         ManagementUser managementUser = managementUserRepo.findByOrganizationId(organizationId)
                 .orElseThrow(() -> new IllegalArgumentException("Tenant admin not found for this organization."));
+
+        auditService.record(managementUser.getOrganization(), "DELETE_TENANT_ADMIN",
+                "MANAGEMENT_USER", managementUser.getId().toString(), startedAt,
+                "Tenant administrator deleted");
 
         managementUserRepo.delete(managementUser);
     }
@@ -193,6 +234,8 @@ public class OrganizationService {
 
     @Transactional
     public OrganizationResponse updateOwnOrganization(TenantOrganizationRequest tenantOrganizationRequest) {
+        long startedAt = System.nanoTime();
+
         Organization organization = tenantContext.getOrganization();
 
         String currentName = organization.getName();
@@ -204,6 +247,11 @@ public class OrganizationService {
 
         organization.setName(newName);
         organization.setUpdatedAt(LocalDateTime.now());
+
+        auditService.record(organization, "UPDATE_OWN_ORGANIZATION",
+                "ORGANIZATION", organization.getId().toString(), startedAt,
+                "Tenant updated its organization name");
+
         organizationRepo.save(organization);
 
         return Mapping.toOrganizationResponse(organization);

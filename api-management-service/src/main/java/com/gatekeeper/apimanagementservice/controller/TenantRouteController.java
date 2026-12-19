@@ -1,8 +1,6 @@
 package com.gatekeeper.apimanagementservice.controller;
 
-import com.gatekeeper.apimanagementservice.dto.RouteRequest;
-import com.gatekeeper.apimanagementservice.dto.RouteResponse;
-import com.gatekeeper.apimanagementservice.dto.RouteStatusRequest;
+import com.gatekeeper.apimanagementservice.dto.*;
 import com.gatekeeper.apimanagementservice.service.RouteService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -51,4 +49,16 @@ public class TenantRouteController {
         routeService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/route-versions/{routeId}")
+    public ResponseEntity<List<RouteVersionResponse>> getVersions(
+            @PathVariable String routeId) {
+        return ResponseEntity.ok(routeService.getVersions(routeId));
+    }
+
+    @GetMapping("/audit-records")
+    public ResponseEntity<List<AuditRecordResponse>> getAuditRecords() {
+        return ResponseEntity.ok(routeService.getAuditRecords());
+    }
+
 }
