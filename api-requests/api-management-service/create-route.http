@@ -1,0 +1,32 @@
+### GET request to example server
+POST http://localhost:8081/api/tenant/routes
+Authorization: Bearer eyJraWQiOiJoemItSERVQ21UbWJxNUtwQmYtZ1VrZFg2czNPbFRHa3dMUm9xcm54cDY0IiwiYWxnIjoiSFMyNTYifQ.eyJvcmdhbml6YXRpb25JZCI6MSwiaXNzIjoiZ2F0ZWtlZXBlci1hcGktbWFuYWdlbWVudC1zZXJ2aWNlIiwic3ViIjoiZm9vZGZhc3QtYWRtaW4iLCJyb2xlIjoiVEVOQU5UX0FETUlOIiwiZXhwIjoxNzk3Njk2ODUyLCJpYXQiOjE3OTc2OTMyNTJ9.tUHgASJ5OqjpLHE5po36F5IrKxTIceAolrInYK7xNV0
+Content-Type: application/json
+
+{
+  "routeId": "orders",
+  "name": "FoodFast Orders",
+  "pathPattern": "/foodfast/orders/**",
+  "targetBaseUrl": "http://localhost:8093",
+  "targetPathPrefix": "/orders",
+  "requestsPerMinute": 100,
+  "responseTimeoutMs": 3000,
+  "idempotencyEnabled": true,
+  "active": false,
+  "allowedMethods": ["GET", "POST"],
+  "headerRules": [
+    {
+      "direction": "request",
+      "action": "add",
+      "headerName": "X-Tenant-ID",
+      "headerValue": "foodfast"
+    },
+    {
+      "direction": "response",
+      "action": "remove",
+      "headerName": "X-Internal-Server",
+      "headerValue": null
+    }
+  ]
+}
+###
