@@ -14,6 +14,8 @@ public interface OrganizationRepo extends JpaRepository<Organization, Long> {
 
     boolean existsBySlug(String slug);
 
+    boolean existsBySlugAndIdNot(String slug, Long id);
+
     Optional<Organization> findByIdAndStatusNot(Long id, OrganizationStatus organizationStatus);
 
     @Query("SELECT o FROM Organization o WHERE o.status <> 'DELETED'")

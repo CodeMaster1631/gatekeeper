@@ -1,12 +1,15 @@
 package com.gatekeeper.apimanagementservice.dto;
 
 import com.gatekeeper.apimanagementservice.entity.Organization;
+import com.gatekeeper.apimanagementservice.entity.OrganizationStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 
 @Getter
@@ -27,6 +30,12 @@ public class OrganizationRequest {
         Organization organization = new Organization();
         organization.setName(organizationRequest.getName());
         organization.setSlug(organizationRequest.getSlug());
+        organization.setStatus(OrganizationStatus.PENDING);
+        LocalDateTime now = LocalDateTime.now();
+
+        organization.setCreatedAt(now);
+        organization.setUpdatedAt(now);
+
         return organization;
     }
 }

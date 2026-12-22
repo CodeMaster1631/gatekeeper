@@ -43,13 +43,12 @@ public class OrganizationService {
         }
 
         Organization organization = OrganizationRequest.toEntity(organizationRequest);
-        organization.setStatus(OrganizationStatus.PENDING);
 
         Organization savedOrganization = organizationRepo.save(organization);
 
         auditService.record(savedOrganization, "CREATE_ORGANIZATION", "ORGANIZATION",
                 savedOrganization.getId().toString(), startedAt,
-                "Organization created in PENDING status");
+                "Organization created");
 
         return OrganizationResponse.from(savedOrganization);
     }
@@ -78,7 +77,7 @@ public class OrganizationService {
         Organization existingOrganization = organizationRepo.findByIdAndStatusNot(id, OrganizationStatus.DELETED)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Organization not found with id: " + id));
 
-        if (organizationRepo.existsBySlug(organizationRequest.getSlug())) {
+        if (organizationRepo.existsBySlugAndIdNot(organizationRequest.getSlug(), id)) {
             throw new ApiException(HttpStatus.CONFLICT, "Slug already exists: " + organizationRequest.getSlug());
         }
 
