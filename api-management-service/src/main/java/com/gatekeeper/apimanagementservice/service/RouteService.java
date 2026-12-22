@@ -2,10 +2,13 @@ package com.gatekeeper.apimanagementservice.service;
 
 import com.gatekeeper.apimanagementservice.dto.*;
 import com.gatekeeper.apimanagementservice.entity.*;
+import com.gatekeeper.apimanagementservice.event.GatewayConfigurationChangeEvent;
+import com.gatekeeper.apimanagementservice.event.GatewayConfigurationEventService;
 import com.gatekeeper.apimanagementservice.exception.ApiException;
 import com.gatekeeper.apimanagementservice.repo.ApiRouteRepo;
 import com.gatekeeper.apimanagementservice.repo.ControlPlaneAuditRecordRepo;
 import com.gatekeeper.apimanagementservice.repo.RouteConfigVersionRepo;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -19,6 +22,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@RequiredArgsConstructor
+
 @Service
 public class RouteService {
     private final TenantContext tenantContext;
@@ -27,15 +32,7 @@ public class RouteService {
     private final ObjectMapper objectMapper;
     private final AuditService auditService;
     private final ControlPlaneAuditRecordRepo auditRecordRepository;
-
-    public RouteService(TenantContext tenantContext, ApiRouteRepo apiRouteRepo, RouteConfigVersionRepo versionRepo, ObjectMapper objectMapper, AuditService auditService, ControlPlaneAuditRecordRepo auditRecordRepository) {
-        this.tenantContext = tenantContext;
-        this.apiRouteRepo = apiRouteRepo;
-        this.versionRepo = versionRepo;
-        this.objectMapper = objectMapper;
-        this.auditService = auditService;
-        this.auditRecordRepository = auditRecordRepository;
-    }
+    private final GatewayConfigurationEventService gatewayConfigurationEventService;
 
     @Transactional
     public RouteResponse createRoute(RouteRequest routeRequest) {
@@ -61,6 +58,8 @@ public class RouteService {
         auditService.record(organization, "CREATE_ROUTE",
                 "API_ROUTE", apiRoute.getRouteId(), startedAt,
                 "Route configuration version 1 created");
+
+        gatewayConfigurationEventService.publish("CREATED", organization.getId(), apiRoute.getRouteId(), apiRoute.getConfigurationVersion());
 
         return RouteResponse.from(apiRoute);
     }
@@ -101,6 +100,8 @@ public class RouteService {
                 apiRoute.getRouteId(), startedAt, "Route configuration version " +
                         apiRoute.getConfigurationVersion() + " created");
 
+        gatewayConfigurationEventService.publish("UPDATED", organization.getId(), apiRoute.getRouteId(), apiRoute.getConfigurationVersion());
+
         return RouteResponse.from(apiRoute);
     }
 
@@ -124,6 +125,8 @@ public class RouteService {
         auditService.record(organization, action, "API_ROUTE", apiRoute.getRouteId(), startedAt,
                 "Route configuration version " + apiRoute.getConfigurationVersion() + " created");
 
+        gatewayConfigurationEventService.publish(changeType, organization.getId(), apiRoute.getRouteId(), apiRoute.getConfigurationVersion());
+
         return RouteResponse.from(apiRoute);
     }
 
@@ -141,6 +144,8 @@ public class RouteService {
 
         auditService.record(organization, "DELETE_ROUTE", "API_ROUTE", apiRoute.getRouteId(), startedAt,
                 "Final configuration saved as version " + apiRoute.getConfigurationVersion());
+
+        gatewayConfigurationEventService.publish("DELETED", organization.getId(), apiRoute.getRouteId(), apiRoute.getConfigurationVersion());
 
         apiRouteRepo.delete(apiRoute);
     }

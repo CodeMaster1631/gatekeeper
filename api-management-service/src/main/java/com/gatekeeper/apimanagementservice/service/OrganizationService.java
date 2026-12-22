@@ -5,6 +5,7 @@ import com.gatekeeper.apimanagementservice.entity.ManagementUser;
 import com.gatekeeper.apimanagementservice.entity.Organization;
 import com.gatekeeper.apimanagementservice.entity.OrganizationStatus;
 import com.gatekeeper.apimanagementservice.entity.Role;
+import com.gatekeeper.apimanagementservice.event.GatewayConfigurationEventService;
 import com.gatekeeper.apimanagementservice.exception.ApiException;
 import com.gatekeeper.apimanagementservice.repo.ManagementUserRepo;
 import com.gatekeeper.apimanagementservice.repo.OrganizationRepo;
@@ -29,6 +30,7 @@ public class OrganizationService {
     private final RoleRepo roleRepo;
     private final TenantContext tenantContext;
     private final AuditService auditService;
+    private final GatewayConfigurationEventService gatewayConfigurationEventService;
 
 
     // Organization CRUD operations
@@ -90,6 +92,7 @@ public class OrganizationService {
                 "Organization name and slug updated");
 
         Organization updatedOrganization = organizationRepo.save(existingOrganization);
+        gatewayConfigurationEventService.publish("UPDATED", updatedOrganization.getId(), null, null);
         return OrganizationResponse.from(updatedOrganization);
     }
 
@@ -112,6 +115,7 @@ public class OrganizationService {
                 "Organization status updated");
 
         Organization updatedOrganization = organizationRepo.save(existingOrganization);
+        gatewayConfigurationEventService.publish("UPDATED", updatedOrganization.getId(), null, null);
         return OrganizationResponse.from(updatedOrganization);
     }
 
@@ -133,6 +137,7 @@ public class OrganizationService {
                 "Organization deleted");
 
         organizationRepo.save(existingOrganization);
+        gatewayConfigurationEventService.publish("DELETED", existingOrganization.getId(), null, null);
     }
 
 
