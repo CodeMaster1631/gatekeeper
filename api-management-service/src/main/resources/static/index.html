@@ -226,14 +226,13 @@
         <input id="tenantAdminExists" type="hidden" value="false">
         <div class="form-grid">
             <label class="field form-span"><span>Username</span><input id="tenantAdminUsername" maxlength="100" placeholder="foodfast-admin" required></label>
-            <label class="field form-span"><span>Password</span><input id="tenantAdminPassword" type="password" minlength="8" maxlength="100" placeholder="Minimum 8 characters" required></label>
-            <label class="switch-row form-span"><span><strong>Account enabled</strong><small>Disabled users cannot log in.</small></span><input id="tenantAdminEnabled" type="checkbox" checked></label>
+            <label class="field form-span"><span>Password</span><input id="tenantAdminPassword" type="password" minlength="8" maxlength="100" placeholder="Minimum 8 characters" autocomplete="new-password" required></label>
         </div>
         <div class="modal-actions split-actions">
             <button id="deleteTenantAdminButton" class="button button-danger hidden" type="button">Delete administrator</button>
             <span></span>
             <button class="button button-quiet close-dialog" type="button">Cancel</button>
-            <button class="button button-primary" type="submit">Save administrator</button>
+            <button id="saveTenantAdminButton" class="button button-primary" type="submit">Save changes</button>
         </div>
     </form>
 </dialog>

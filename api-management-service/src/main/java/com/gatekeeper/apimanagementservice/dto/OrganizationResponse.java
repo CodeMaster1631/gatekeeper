@@ -1,9 +1,16 @@
 package com.gatekeeper.apimanagementservice.dto;
 
+import com.gatekeeper.apimanagementservice.entity.Organization;
 import com.gatekeeper.apimanagementservice.entity.OrganizationStatus;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.time.LocalDateTime;
 
+@Getter
+@Setter
+@AllArgsConstructor
 public class OrganizationResponse {
     private Long id;
     private String name;
@@ -12,64 +19,14 @@ public class OrganizationResponse {
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
-    public OrganizationResponse(Long id, String name, String slug, OrganizationStatus status, LocalDateTime createdAt, LocalDateTime updatedAt) {
-        this.id = id;
-        this.name = name;
-        this.slug = slug;
-        this.status = status;
-        this.createdAt = createdAt;
-        this.updatedAt = updatedAt;
+    public static OrganizationResponse from(Organization organization) {
+        return new OrganizationResponse(
+                organization.getId(),
+                organization.getName(),
+                organization.getSlug(),
+                organization.getStatus(),
+                organization.getCreatedAt(),
+                organization.getUpdatedAt()
+        );
     }
-
-    public OrganizationResponse() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getSlug() {
-        return slug;
-    }
-
-    public void setSlug(String slug) {
-        this.slug = slug;
-    }
-
-    public OrganizationStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(OrganizationStatus status) {
-        this.status = status;
-    }
-
-    public LocalDateTime getCreatedAt() {
-        return createdAt;
-    }
-
-    public void setCreatedAt(LocalDateTime createdAt) {
-        this.createdAt = createdAt;
-    }
-
-    public LocalDateTime getUpdatedAt() {
-        return updatedAt;
-    }
-
-    public void setUpdatedAt(LocalDateTime updatedAt) {
-        this.updatedAt = updatedAt;
-    }
-
 }

@@ -4,9 +4,10 @@ import com.gatekeeper.apimanagementservice.dto.LoginRequest;
 import com.gatekeeper.apimanagementservice.dto.LoginResponse;
 import com.gatekeeper.apimanagementservice.entity.ManagementUser;
 import com.gatekeeper.apimanagementservice.entity.OrganizationStatus;
+import com.gatekeeper.apimanagementservice.exception.ApiException;
 import com.gatekeeper.apimanagementservice.repo.ManagementUserRepo;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
@@ -20,29 +21,34 @@ import java.time.Instant;
 
 @Service
 public class AuthenticationService {
-    @Autowired
-    private ManagementUserRepo managementUserRepo;
+    private final ManagementUserRepo managementUserRepo;
+    private final PasswordEncoder passwordEncoder;
+    private final JwtEncoder jwtEncoder;
+    private final long expirationSeconds;
 
-    @Autowired
-    private PasswordEncoder passwordEncoder;
+    public AuthenticationService(
+            ManagementUserRepo managementUserRepo,
+            PasswordEncoder passwordEncoder,
+            JwtEncoder jwtEncoder,
+            @Value("${gatekeeper.jwt.expiration-seconds}") long expirationSeconds
+    ) {
+        this.managementUserRepo = managementUserRepo;
+        this.passwordEncoder = passwordEncoder;
+        this.jwtEncoder = jwtEncoder;
+        this.expirationSeconds = expirationSeconds;
+    }
 
-    @Autowired
-    private JwtEncoder jwtEncoder;
-
-    @Value("${gatekeeper.jwt.expiration-seconds}")
-    private long expirationSeconds;
-
-    @Transactional(readOnly = true)
+    @Transactional
     public LoginResponse login(LoginRequest loginRequest) {
         ManagementUser user = managementUserRepo.findByUsername(loginRequest.getUsername())
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ApiException(HttpStatus.BAD_REQUEST, "User not found"));
 
         if (!user.isEnabled() || !passwordEncoder.matches(loginRequest.getPassword(), user.getPasswordHash())) {
-            throw new RuntimeException("Invalid username or password");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Invalid username or password");
         }
 
         if (user.getOrganization() != null && user.getOrganization().getStatus() != OrganizationStatus.ACTIVE) {
-            throw new RuntimeException("Organization is not active");
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Organization is not active");
         }
 
         Instant issuedAt = Instant.now();

@@ -3,20 +3,20 @@ package com.gatekeeper.apimanagementservice.controller;
 import com.gatekeeper.apimanagementservice.dto.*;
 import com.gatekeeper.apimanagementservice.service.RouteService;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@RequiredArgsConstructor
+
 @RestController
 @RequestMapping("/api/tenant")
 public class TenantRouteController {
-    private final RouteService routeService;
 
-    public TenantRouteController(RouteService routeService) {
-        this.routeService = routeService;
-    }
+    private final RouteService routeService;
 
     @PostMapping("/routes")
     public ResponseEntity<RouteResponse> createRoute(@Valid @RequestBody RouteRequest routeRequest) {

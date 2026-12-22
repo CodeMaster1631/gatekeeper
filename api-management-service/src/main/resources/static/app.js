@@ -15,6 +15,7 @@
     };
 
     var elements = {};
+    var tenantAdminBusy = false;
 
     document.addEventListener("DOMContentLoaded", function() {
         cacheElements();
@@ -34,7 +35,7 @@
             "organizationDialog", "organizationForm", "organizationDialogTitle", "organizationId", "organizationName",
             "organizationSlug", "tenantAdminDialog", "tenantAdminForm", "tenantAdminDialogTitle",
             "tenantAdminOrganization", "tenantAdminOrganizationId", "tenantAdminExists", "tenantAdminUsername",
-            "tenantAdminPassword", "tenantAdminEnabled", "deleteTenantAdminButton", "routeDialog", "routeForm",
+            "tenantAdminPassword", "saveTenantAdminButton", "deleteTenantAdminButton", "routeDialog", "routeForm",
             "routeDialogTitle", "routePk", "routeId", "routeName", "routePathPattern", "routeTargetBaseUrl",
             "routeTargetPathPrefix", "routeRequestsPerMinute", "routeResponseTimeout", "routeAllowedMethods",
             "routeIdempotency", "routeActive", "addHeaderRuleButton", "headerRulesContainer", "versionsDialog",
@@ -328,7 +329,7 @@
                 statusOptions(organization.status) + '</select></td>' +
                 '<td class="cell-secondary">' + formatDate(organization.createdAt) + '</td>' +
                 '<td class="align-right"><div class="row-actions">' +
-                '<button class="row-action" data-action="admin" data-id="' + organization.id + '">Admin</button>' +
+                '<button class="row-action" data-action="admin" data-id="' + organization.id + '">Tenant admin</button>' +
                 '<button class="row-action" data-action="edit" data-id="' + organization.id + '">Edit</button>' +
                 '<button class="row-action danger" data-action="delete" data-id="' + organization.id + '">Delete</button>' +
                 '</div></td></tr>';
@@ -351,7 +352,7 @@
             openOrganizationDialog(organization);
         }
         else if(button.dataset.action === "admin") {
-            openTenantAdminDialog(organization);
+            openTenantAdminDialog(organization, button);
         }
         else if(button.dataset.action === "delete") {
             deleteOrganization(organization);
@@ -429,70 +430,87 @@
         }
     }
 
-    async function openTenantAdminDialog(organization) {
-        elements.tenantAdminForm.reset();
-        elements.tenantAdminOrganizationId.value = organization.id;
-        elements.tenantAdminOrganization.textContent = organization.name + " · /" + organization.slug;
-        elements.tenantAdminDialogTitle.textContent = "Tenant administrator";
-        elements.tenantAdminEnabled.checked = true;
-        elements.tenantAdminExists.value = "false";
-        elements.deleteTenantAdminButton.classList.add("hidden");
-        elements.tenantAdminDialog.showModal();
-
+    async function openTenantAdminDialog(organization, button) {
+        if(tenantAdminBusy) {
+            return;
+        }
+        tenantAdminBusy = true;
+        button.disabled = true;
+        var token = state.token;
         try {
             var admin = await api("/api/platform/organizations/" + organization.id + "/tenant-admin", {
                 allow404: true
             });
-            if(admin) {
-                elements.tenantAdminExists.value = "true";
-                elements.tenantAdminUsername.value = admin.username;
-                elements.tenantAdminEnabled.checked = admin.enabled;
-                elements.deleteTenantAdminButton.classList.remove("hidden");
-                elements.tenantAdminPassword.placeholder = "Enter a new password";
+            if(token !== state.token) {
+                return;
             }
-            else {
-                elements.tenantAdminPassword.placeholder = "Minimum 8 characters";
-            }
+            var exists = admin !== null;
+            elements.tenantAdminForm.reset();
+            elements.tenantAdminOrganizationId.value = organization.id;
+            elements.tenantAdminOrganization.textContent = organization.name + " · /" + organization.slug;
+            elements.tenantAdminExists.value = String(exists);
+            elements.tenantAdminUsername.value = exists ? admin.username : "";
+            elements.tenantAdminDialogTitle.textContent = exists ? "Edit tenant admin" : "Add tenant admin";
+            elements.tenantAdminPassword.placeholder = exists ? "Enter a new password" : "Minimum 8 characters";
+            elements.saveTenantAdminButton.textContent = exists ? "Save changes" : "Add tenant admin";
+            elements.deleteTenantAdminButton.classList.toggle("hidden", !exists);
+            elements.tenantAdminDialog.showModal();
             elements.tenantAdminUsername.focus();
         }
         catch(error) {
-            elements.tenantAdminDialog.close();
             toast("Could not load administrator", error.message, true);
+        }
+        finally {
+            tenantAdminBusy = false;
+            button.disabled = false;
         }
     }
 
     async function saveTenantAdmin(event) {
         event.preventDefault();
+        if(tenantAdminBusy) {
+            return;
+        }
+        tenantAdminBusy = true;
         var organizationId = elements.tenantAdminOrganizationId.value;
         var exists = elements.tenantAdminExists.value === "true";
-        var submit = event.submitter;
-        setButtonLoading(submit, true, "Saving...");
+        var username = elements.tenantAdminUsername.value.trim();
+        var submit = elements.saveTenantAdminButton;
+        var submitLabel = submit.textContent;
+        submit.disabled = true;
+        submit.textContent = "Saving...";
+        elements.deleteTenantAdminButton.disabled = true;
         try {
             await api("/api/platform/organizations/" + organizationId + "/tenant-admin", {
                 method: exists ? "PUT" : "POST",
                 body: {
-                    username: elements.tenantAdminUsername.value.trim(),
-                    password: elements.tenantAdminPassword.value,
-                    enabled: elements.tenantAdminEnabled.checked
+                    username: username,
+                    password: elements.tenantAdminPassword.value
                 }
             });
             elements.tenantAdminDialog.close();
             toast(exists ? "Administrator updated" : "Administrator created",
-                elements.tenantAdminUsername.value.trim() + " can use the tenant panel.");
+                username + (exists ? " was updated." : " was added to the organization."));
         }
         catch(error) {
             toast("Could not save administrator", error.message, true);
         }
         finally {
-            setButtonLoading(submit, false, "Save administrator");
+            submit.disabled = false;
+            submit.textContent = submitLabel;
+            elements.deleteTenantAdminButton.disabled = false;
+            tenantAdminBusy = false;
         }
     }
 
     async function deleteTenantAdmin() {
         var organizationId = elements.tenantAdminOrganizationId.value;
-        if(!window.confirm("Delete this tenant administrator? This cannot be undone.")) {
+        if(tenantAdminBusy || !window.confirm("Delete this tenant administrator? This cannot be undone.")) {
             return;
         }
+        tenantAdminBusy = true;
+        elements.saveTenantAdminButton.disabled = true;
+        elements.deleteTenantAdminButton.disabled = true;
         try {
             await api("/api/platform/organizations/" + organizationId + "/tenant-admin", { method: "DELETE" });
             elements.tenantAdminDialog.close();
@@ -500,6 +518,11 @@
         }
         catch(error) {
             toast("Could not delete administrator", error.message, true);
+        }
+        finally {
+            elements.saveTenantAdminButton.disabled = false;
+            elements.deleteTenantAdminButton.disabled = false;
+            tenantAdminBusy = false;
         }
     }
 

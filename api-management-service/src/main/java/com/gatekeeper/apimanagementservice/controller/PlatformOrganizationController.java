@@ -3,19 +3,20 @@ package com.gatekeeper.apimanagementservice.controller;
 import com.gatekeeper.apimanagementservice.dto.*;
 import com.gatekeeper.apimanagementservice.service.OrganizationService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.swing.text.html.parser.Entity;
 import java.util.List;
+
+@RequiredArgsConstructor
 
 @RestController
 @RequestMapping("/api/platform/organizations")
 public class PlatformOrganizationController {
-    @Autowired
-    private OrganizationService organizationService;
+
+    private final OrganizationService organizationService;
 
     // Endpoints for CRUD operations on organizations
 
