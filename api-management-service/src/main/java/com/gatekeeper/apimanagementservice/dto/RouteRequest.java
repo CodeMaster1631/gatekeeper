@@ -2,13 +2,20 @@ package com.gatekeeper.apimanagementservice.dto;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+@NoArgsConstructor
+@Getter
+@Setter
 public class RouteRequest {
+
     @NotBlank
     @Size(max = 100)
     private String routeId;
@@ -45,94 +52,4 @@ public class RouteRequest {
     @NotNull
     private List<@Valid HeaderRuleRequest> headerRules = new ArrayList<>();
 
-    public RouteRequest() {
-    }
-
-    public String getRouteId() {
-        return routeId;
-    }
-
-    public void setRouteId(String routeId) {
-        this.routeId = routeId;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getPathPattern() {
-        return pathPattern;
-    }
-
-    public void setPathPattern(String pathPattern) {
-        this.pathPattern = pathPattern;
-    }
-
-    public String getTargetBaseUrl() {
-        return targetBaseUrl;
-    }
-
-    public void setTargetBaseUrl(String targetBaseUrl) {
-        this.targetBaseUrl = targetBaseUrl;
-    }
-
-    public String getTargetPathPrefix() {
-        return targetPathPrefix;
-    }
-
-    public void setTargetPathPrefix(String targetPathPrefix) {
-        this.targetPathPrefix = targetPathPrefix;
-    }
-
-    public Integer getRequestsPerMinute() {
-        return requestsPerMinute;
-    }
-
-    public void setRequestsPerMinute(Integer requestsPerMinute) {
-        this.requestsPerMinute = requestsPerMinute;
-    }
-
-    public Integer getResponseTimeoutMs() {
-        return responseTimeoutMs;
-    }
-
-    public void setResponseTimeoutMs(Integer responseTimeoutMs) {
-        this.responseTimeoutMs = responseTimeoutMs;
-    }
-
-    public boolean isIdempotencyEnabled() {
-        return idempotencyEnabled;
-    }
-
-    public void setIdempotencyEnabled(boolean idempotencyEnabled) {
-        this.idempotencyEnabled = idempotencyEnabled;
-    }
-
-    public boolean isActive() {
-        return active;
-    }
-
-    public void setActive(boolean active) {
-        this.active = active;
-    }
-
-    public Set<String> getAllowedMethods() {
-        return allowedMethods;
-    }
-
-    public void setAllowedMethods(Set<String> allowedMethods) {
-        this.allowedMethods = allowedMethods;
-    }
-
-    public List<HeaderRuleRequest> getHeaderRules() {
-        return headerRules;
-    }
-
-    public void setHeaderRules(List<HeaderRuleRequest> headerRules) {
-        this.headerRules = headerRules;
-    }
 }

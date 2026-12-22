@@ -275,7 +275,7 @@ public class RouteService {
     public List<AuditRecordResponse> getAuditRecords() {
         Organization organization = tenantContext.getOrganization();
 
-        List<AuditRecordResponse> response = new ArrayList<AuditRecordResponse>();
+        List<AuditRecordResponse> response = new ArrayList<>();
 
         List<ControlPlaneAuditRecord> records = auditRecordRepository
                 .findAllByOrganizationIdOrderByCreatedAtDesc(organization.getId());

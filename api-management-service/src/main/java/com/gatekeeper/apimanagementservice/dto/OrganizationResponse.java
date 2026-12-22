@@ -12,6 +12,7 @@ import java.time.LocalDateTime;
 @Setter
 @AllArgsConstructor
 public class OrganizationResponse {
+
     private Long id;
     private String name;
     private String slug;
@@ -29,4 +30,5 @@ public class OrganizationResponse {
                 organization.getUpdatedAt()
         );
     }
+
 }

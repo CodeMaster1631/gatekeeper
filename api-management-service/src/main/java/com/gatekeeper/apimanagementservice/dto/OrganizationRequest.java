@@ -1,16 +1,17 @@
 package com.gatekeeper.apimanagementservice.dto;
 
 import com.gatekeeper.apimanagementservice.entity.Organization;
-import com.gatekeeper.apimanagementservice.entity.OrganizationStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class OrganizationRequest {
 
     @NotBlank

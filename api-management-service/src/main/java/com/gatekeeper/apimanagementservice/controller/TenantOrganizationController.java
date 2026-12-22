@@ -5,7 +5,6 @@ import com.gatekeeper.apimanagementservice.dto.TenantOrganizationRequest;
 import com.gatekeeper.apimanagementservice.service.OrganizationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
